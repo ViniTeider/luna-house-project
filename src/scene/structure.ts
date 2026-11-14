@@ -85,6 +85,31 @@ export function buildWalls(M: Materials, wallH: number) {
   return g;
 }
 
+// Daylight comes in through the glass: one area light per window, on the inner
+// face of its wall, so rooms get brighter toward the windows as they really do.
+export function buildWindowLights() {
+  const lights: THREE.RectAreaLight[] = [];
+  for (const w of WALLS) {
+    const horizontal = w.x1 - w.x0 > w.y1 - w.y0;
+    for (const op of w.openings ?? []) {
+      if (op.type !== 'window' && op.type !== 'sliding') continue;
+      const light = new THREE.RectAreaLight('#ffffff', 0, cm(op.b - op.a), cm(op.head - op.sill));
+      const mid = cm((op.a + op.b) / 2);
+      const y = cm((op.sill + op.head) / 2);
+      // Rooms sit south of the horizontal walls and west of the vertical ones
+      if (horizontal) {
+        light.position.set(mid, y, cm(w.y1 + 2));
+        light.lookAt(mid, y, cm(w.y1 + 100));
+      } else {
+        light.position.set(cm(w.x0 - 2), y, mid);
+        light.lookAt(cm(w.x0 - 100), y, mid);
+      }
+      lights.push(light);
+    }
+  }
+  return lights;
+}
+
 // Solid rectangles for collision and distance checks. Doors stay free; windows do not.
 export function wallBlockers() {
   const out: Obstacle[] = [];

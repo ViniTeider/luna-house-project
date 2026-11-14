@@ -136,7 +136,7 @@ function mirrorCabinet(g: THREE.Object3D, M: Materials, open: boolean) {
     z: number,
     r: number,
     h: number,
-    mat = M.white,
+    mat: THREE.Material = M.white,
   ) => Cyl(g, mat, 7, shelves[shelf] + 0.6, y + z, r, h);
   item(0, -20, 3.4, 11, M.ceramic);
   item(0, -11, 2.2, 15, M.inoxDark);

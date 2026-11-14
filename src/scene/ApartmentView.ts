@@ -4,6 +4,12 @@ import { PointerLockControls } from "three/examples/jsm/controls/PointerLockCont
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { VignetteShader } from "three/examples/jsm/shaders/VignetteShader.js";
 import {
   buildBodyMirror,
   buildBath,
@@ -29,6 +35,7 @@ import {
   buildDoors,
   buildFloors,
   buildWalls,
+  buildWindowLights,
   wallBlockers,
 } from "./structure";
 
@@ -38,9 +45,34 @@ const PLAN_CUT = 150; // floor plan cut height, as in technical drawings
 const RADIUS = 15; // fits through the project's 35 cm passages
 const MODEL_CAMERA: [number, number, number] = [5.9, 9.2, 9.6];
 const MODEL_TARGET: [number, number, number] = [cm(235), 0.5, 0];
-const MAX_PIXEL_RATIO = 2;
-const WALK_PIXEL_RATIO = 1.5; // the whole screen is detailed materials while walking
+const MAX_PIXEL_RATIO = 1.5; // occlusion and coated materials cost per pixel; 4x multisampling keeps the edges
+const WALK_PIXEL_RATIO = 1.25; // the whole screen is detailed materials and occlusion while walking
 const RENDER_AFTER_INPUT = 500; // ms, so UI changes and camera damping get drawn
+const NEAR = 0.05;
+const FAR_INSIDE = 60; // a short depth range keeps the ambient occlusion precise
+const FAR_WALK = 3000; // the city and the sky
+
+// Ambient occlusion: the soft darkening where surfaces meet, in meters.
+const AO_PARAMETERS = {
+  radius: 0.35,
+  distanceExponent: 1,
+  thickness: 1,
+  scale: 1.1,
+  samples: 8,
+  distanceFallOff: 1,
+  screenSpaceRadius: false,
+};
+const AO_DENOISE = {
+  lumaPhi: 10,
+  depthPhi: 2,
+  normalPhi: 3,
+  radius: 4,
+  radiusExponent: 1,
+  rings: 2,
+  samples: 8,
+};
+const WINDOW_LIGHT = { day: "#e4edf8", night: "#6f7f9f" };
+const WINDOW_INTENSITY = { day: 2.6, night: 0.12 };
 
 export const MODEL_CUT = 140;
 
@@ -128,9 +160,13 @@ function placeItem(item: PlacedItem) {
 // comes in through update() and applyLayout() and goes out through the callbacks.
 export class ApartmentView {
   private readonly renderer: THREE.WebGLRenderer;
+  private readonly composer: EffectComposer;
+  private readonly renderPass: RenderPass;
+  private readonly aoPass: GTAOPass;
+  private readonly vignettePass: ShaderPass;
   private readonly pmrem: THREE.PMREMGenerator;
   private readonly scene = new THREE.Scene();
-  private readonly persp = new THREE.PerspectiveCamera(42, 1, 0.05, 3000);
+  private readonly persp = new THREE.PerspectiveCamera(42, 1, NEAR, FAR_INSIDE);
   private readonly ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 30);
   private camera: THREE.Camera = this.persp;
   private readonly orbit: OrbitControls;
@@ -147,6 +183,7 @@ export class ApartmentView {
     0.08,
   );
   private readonly ledPoint = new THREE.PointLight("#ffc98a", 0, 3.4, 1.8);
+  private readonly windowLights = buildWindowLights();
 
   private readonly M: Materials;
   private readonly items: PlacedItem[];
@@ -204,6 +241,30 @@ export class ApartmentView {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+    // Rendered through a composer: the image, then ambient occlusion on top of
+    // it, then tone mapping. Multisampled so the edges stay smooth.
+    this.composer = new EffectComposer(
+      this.renderer,
+      new THREE.WebGLRenderTarget(1, 1, {
+        type: THREE.HalfFloatType,
+        samples: 4,
+      }),
+    );
+    this.renderPass = new RenderPass(this.scene, this.persp);
+    this.aoPass = new GTAOPass(this.scene, this.persp, 1, 1);
+    this.aoPass.updateGtaoMaterial(AO_PARAMETERS);
+    this.aoPass.updatePdMaterial(AO_DENOISE);
+    this.aoPass.output = GTAOPass.OUTPUT.Default;
+    this.hideFromOcclusion(this.aoPass);
+    // Corners a touch darker, as a camera lens would leave them
+    this.vignettePass = new ShaderPass(VignetteShader);
+    this.vignettePass.uniforms.offset.value = 0.65;
+    this.vignettePass.uniforms.darkness.value = 1;
+    this.composer.addPass(this.renderPass);
+    this.composer.addPass(this.aoPass);
+    this.composer.addPass(new OutputPass());
+    this.composer.addPass(this.vignettePass);
 
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = this.pmrem.fromScene(
@@ -265,7 +326,7 @@ export class ApartmentView {
     this.ledBridge.position.set(cm(321), 1.48, cm(-297));
     this.ledBridge.rotation.x = -Math.PI / 2;
     this.ledPoint.position.set(cm(321), 1.3, cm(-300));
-    this.scene.add(this.ledBridge, this.ledPoint);
+    this.scene.add(this.ledBridge, this.ledPoint, ...this.windowLights);
 
     this.M = createMaterials();
     this.M.apply(this.settings.palette);
@@ -330,6 +391,8 @@ export class ApartmentView {
     this.planControls.dispose();
     this.walker.dispose();
     this.pmrem.dispose();
+    this.aoPass.dispose();
+    this.composer.dispose();
     this.renderer.dispose();
     this.labelsRoot.replaceChildren();
   }
@@ -359,21 +422,27 @@ export class ApartmentView {
     if (this.walker.isLocked) this.walker.unlock();
     this.mode = mode;
     this.camera = mode === "plan" ? this.ortho : this.persp;
+    this.renderPass.camera = this.camera;
+    // The plan is a drawing, not a photo: no occlusion or vignette there.
+    this.aoPass.enabled = mode !== "plan";
+    this.vignettePass.enabled = mode !== "plan";
     if (mode === "walk") {
       this.persp.fov = 70;
+      this.persp.far = FAR_WALK;
       this.persp.position.set(cm(WALK_START.x), 1.6, cm(WALK_START.y));
       this.persp.rotation.set(0, WALK_START.yaw, 0, "YXZ");
       this.select(null);
     } else {
       this.persp.fov = 42;
+      this.persp.far = FAR_INSIDE;
     }
     this.persp.updateProjectionMatrix();
-    this.renderer.setPixelRatio(
-      Math.min(
-        devicePixelRatio,
-        mode === "walk" ? WALK_PIXEL_RATIO : MAX_PIXEL_RATIO,
-      ),
+    const pixelRatio = Math.min(
+      devicePixelRatio,
+      mode === "walk" ? WALK_PIXEL_RATIO : MAX_PIXEL_RATIO,
     );
+    this.renderer.setPixelRatio(pixelRatio);
+    this.composer.setPixelRatio(pixelRatio);
     this.syncControls();
     this.rebuildShell();
     this.applyLighting();
@@ -552,14 +621,25 @@ export class ApartmentView {
     this.sun.intensity = night ? 0 : (planning ? 1.6 : 3.1) * look.sunIntensity;
     this.hemi.color.set(look.hemiSky);
     this.hemi.groundColor.set(look.hemiGround);
+    // Daylight: the windows light the rooms, the environment map shades each
+    // surface by its orientation, and the hemisphere light only fills the rest.
     this.hemi.intensity = night
       ? 0.12
       : this.mode === "walk"
-        ? 1.5
+        ? 0.75
         : planning
           ? 1.7
-          : 1.1;
-    this.scene.environmentIntensity = night ? 0.08 : 0.45;
+          : 0.5;
+    this.scene.environmentIntensity = night ? 0.08 : planning ? 0.45 : 0.5;
+    this.windowLights.forEach((light) => {
+      light.color.set(night ? WINDOW_LIGHT.night : WINDOW_LIGHT.day);
+      light.intensity = planning
+        ? 0
+        : night
+          ? WINDOW_INTENSITY.night
+          : WINDOW_INTENSITY.day * look.sunIntensity;
+      light.visible = !planning;
+    });
     // Hidden rather than dimmed: a light at zero still costs time on every pixel.
     this.roomLights.forEach((light) => {
       light.color.set(look.roomLight);
@@ -613,10 +693,34 @@ export class ApartmentView {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
+  // Keeps see-through and glowing surfaces out of the occlusion pass: glass
+  // would otherwise shade the room behind it, and painted light would get a seam.
+  private hideFromOcclusion(pass: GTAOPass) {
+    const internals = pass as unknown as {
+      _visibilityCache: THREE.Object3D[];
+      _overrideVisibility: () => void;
+    };
+    internals._overrideVisibility = () => {
+      this.scene.traverse((o) => {
+        if (!o.visible) return;
+        const mesh = o as THREE.Mesh;
+        const hide =
+          o instanceof THREE.Points ||
+          o instanceof THREE.Line ||
+          (mesh.isMesh &&
+            [mesh.material].flat().some((m) => m.transparent));
+        if (!hide) return;
+        o.visible = false;
+        internals._visibilityCache.push(o);
+      });
+    };
+  }
+
   private resize = () => {
     const w = innerWidth,
       h = innerHeight;
     this.renderer.setSize(w, h, false);
+    this.composer.setSize(w, h);
     this.persp.aspect = w / h;
     // Shifts the image to the center of the free area, right of the panel.
     const panelGap = this.mode !== "walk" && w > 720 ? 136 : 0;
@@ -992,17 +1096,25 @@ export class ApartmentView {
     ) {
       this.lastView.copy(this.camera.matrixWorld);
       if (this.mode === "walk") this.landscape?.updateView(this.camera);
-      this.renderer.render(this.scene, this.camera);
+      if (this.directRender) this.renderer.render(this.scene, this.camera);
+      else this.composer.render();
     }
     this.raf = requestAnimationFrame(this.frame);
   };
 
-  /* Used to check the layout and take screenshots. */
+  /* Used to check the layout, take screenshots and measure the render cost. */
+  private directRender = false;
+
   debugApi() {
+    const view = this;
     return {
       THREE,
       scene: this.scene,
       items: this.items,
+      passes: { ao: this.aoPass, vignette: this.vignettePass },
+      set direct(value: boolean) {
+        view.directRender = value;
+      },
       byId: (id: string) => this.items.find((i) => i.id === id)!,
       camera: () => this.camera,
       blocked: (x: number, y: number) => this.blocked(x, y),

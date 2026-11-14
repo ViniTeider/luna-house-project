@@ -1,4 +1,14 @@
 import * as THREE from 'three';
+import {
+  brickSurface,
+  chevronSurface,
+  fabricSurface,
+  plankSurface,
+  plasterSurface,
+  tileSurface,
+  veneerSurface,
+} from './textures';
+import type { Surface } from './textures';
 
 interface GraniteSpec {
   base: string;
@@ -171,113 +181,7 @@ function rng(seed: number) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 
-function grain(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  rand: () => number,
-  strength = 0.05,
-) {
-  for (let i = 0; i < h / 1.6; i++) {
-    const gy = y + rand() * h;
-    ctx.strokeStyle = `rgba(60,40,20,${rand() * strength})`;
-    ctx.lineWidth = 0.5 + rand();
-    ctx.beginPath();
-    ctx.moveTo(x, gy);
-    ctx.bezierCurveTo(x + w * 0.3, gy + rand() * 5 - 2.5, x + w * 0.7, gy + rand() * 5 - 2.5, x + w, gy);
-    ctx.stroke();
-  }
-}
-
-// Textures are light and the tone comes from material.color, so palettes can be swapped.
-function plankTexture() {
-  const rand = rng(11);
-  return canvasTexture(2048, (ctx, s) => {
-    const rows = 12;
-    const ph = s / rows;
-    for (let r = 0; r < rows; r++) {
-      let x = -rand() * s * 0.5;
-      while (x < s) {
-        const w = s * (0.45 + rand() * 0.2);
-        const tone = 240 + rand() * 15;
-        ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
-        ctx.fillRect(x, r * ph, w, ph);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x, r * ph, w, ph);
-        ctx.clip();
-        grain(ctx, x, r * ph, w, ph, rand, 0.05);
-        ctx.restore();
-        ctx.fillStyle = 'rgba(50,35,20,.3)';
-        ctx.fillRect(x, r * ph, 2, ph);
-        x += w;
-      }
-      ctx.fillStyle = 'rgba(50,35,20,.3)';
-      ctx.fillRect(0, r * ph, s, 2);
-    }
-  }, 2.16);
-}
-
-// Short planks meeting at an angle in alternating columns
-function chevronTexture() {
-  const rand = rng(17);
-  return canvasTexture(1024, (ctx, s) => {
-    const cols = 8;
-    const cw = s / cols;
-    const ph = s / 16;
-    for (let c = 0; c < cols; c++) {
-      const dir = c % 2 ? 1 : -1;
-      const x0 = c * cw;
-      for (let k = -18; k < 34; k++) {
-        const y0 = k * ph - (dir > 0 ? 0 : -cw);
-        const tone = 236 + rand() * 19;
-        ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x0 + cw, y0 + dir * cw);
-        ctx.lineTo(x0 + cw, y0 + dir * cw + ph);
-        ctx.lineTo(x0, y0 + ph);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(50,35,20,.32)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-    }
-  }, 1.2);
-}
-
-function grainTexture() {
-  const rand = rng(23);
-  return canvasTexture(1024, (ctx, s) => {
-    ctx.fillStyle = '#f2f2f2';
-    ctx.fillRect(0, 0, s, s);
-    grain(ctx, 0, 0, s, s, rand, 0.14);
-  }, 1.2);
-}
-
-function tileTexture(tiles = 2) {
-  const rand = rng(37);
-  return canvasTexture(1024, (ctx, s) => {
-    const t = s / tiles;
-    for (let i = 0; i < tiles; i++) {
-      for (let j = 0; j < tiles; j++) {
-        const tone = 236 + rand() * 12;
-        ctx.fillStyle = `rgb(${tone},${tone},${tone})`;
-        ctx.fillRect(i * t, j * t, t, t);
-      }
-    }
-    ctx.strokeStyle = 'rgba(90,90,90,.7)';
-    ctx.lineWidth = 3;
-    for (let i = 0; i <= tiles; i++) {
-      ctx.beginPath(); ctx.moveTo(i * t, 0); ctx.lineTo(i * t, s); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i * t); ctx.lineTo(s, i * t); ctx.stroke();
-    }
-  }, 1.2);
-}
-
+// Polished stone: the flecks are drawn flat and the gloss comes from the clear coat.
 function graniteTexture({ base, flecks }: GraniteSpec) {
   const rand = rng(71);
   return canvasTexture(1024, (ctx, s) => {
@@ -292,34 +196,6 @@ function graniteTexture({ base, flecks }: GraniteSpec) {
       }
     }
   }, 0.8);
-}
-
-function fabricTexture() {
-  const rand = rng(53);
-  return canvasTexture(512, (ctx, s) => {
-    ctx.fillStyle = '#e8e8e8';
-    ctx.fillRect(0, 0, s, s);
-    for (let i = 0; i < 30000; i++) {
-      const v = 190 + rand() * 65;
-      ctx.fillStyle = `rgba(${v},${v},${v},.55)`;
-      ctx.fillRect(rand() * s, rand() * s, 2, 2);
-    }
-  }, 0.3);
-}
-
-function brickTexture() {
-  return canvasTexture(512, (ctx, s) => {
-    ctx.fillStyle = '#d9d2c9';
-    ctx.fillRect(0, 0, s, s);
-    const rows = 8;
-    const h = s / rows;
-    for (let r = 0; r < rows; r++) {
-      for (let c = -1; c < 5; c++) {
-        ctx.fillStyle = (r * 3 + c * 5) % 3 ? '#9d4c35' : '#8a4230';
-        ctx.fillRect(c * (s / 4) + (r % 2 ? s / 8 : 0) + 3, r * h + 3, s / 4 - 6, h - 6);
-      }
-    }
-  }, 0.6);
 }
 
 export const SURF_RUG = { width: 0.62, length: 1.65 };
@@ -387,30 +263,60 @@ function pinkGlowTexture() {
   }, 1);
 }
 
+// Bump strength per surface, in scene meters of relief
+const RELIEF = { wood: 0.012, veneer: 0.006, tile: 0.01, fabric: 0.01, plaster: 0.004, brick: 0.02 };
+
 export function createMaterials() {
   const plain = (color: string, roughness = 0.6, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) =>
     new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+  // Coated surfaces (lacquer, varnish, polished stone) reflect the room like real ones do.
+  const coated = (color: string, roughness: number, clearcoat: number, extra: THREE.MeshPhysicalMaterialParameters = {}) =>
+    new THREE.MeshPhysicalMaterial({
+      color,
+      roughness,
+      metalness: 0,
+      clearcoat,
+      clearcoatRoughness: 0.3,
+      ...extra,
+    });
+  const textured = (surface: Surface, relief: number) => ({
+    map: surface.map,
+    bumpMap: surface.bump,
+    bumpScale: relief,
+  });
+  // Upholstery: a soft sheen at grazing angles instead of a flat matte
+  const cloth = (color: string, surface: Surface) =>
+    new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 1,
+      metalness: 0,
+      sheen: 0.5,
+      sheenRoughness: 0.75,
+      sheenColor: new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.5),
+      ...textured(surface, RELIEF.fabric),
+    });
 
-  const planks = plankTexture();
-  const tile = tileTexture();
-  const chevron = chevronTexture();
-  const fine = grainTexture();
-  const fabric = fabricTexture();
+  const planks = plankSurface();
+  const tile = tileSurface();
+  const chevron = chevronSurface();
+  const fine = veneerSurface();
+  const fabric = fabricSurface();
+  const plaster = plasterSurface();
 
   const M = {
     textures: { planks, tile, chevron },
-    wall: plain('#efe5d0', 0.9),
+    wall: plain('#efe5d0', 0.95, 0, textured(plaster, RELIEF.plaster)),
     cap: plain('#2c2d30', 0.9),
-    main: plain('#17181a', 0.45, 0.05),
-    wood: plain('#b48a5e', 0.55, 0, { map: fine }),
-    top: plain('#23252a', 0.3, 0.05),
-    granite: plain('#ffffff', 0.42, 0, { envMapIntensity: 0.25 }),
-    floor: plain('#dcbd93', 0.55, 0, { map: planks }),
-    tile: plain('#d6d4cf', 0.35, 0, { map: tile }),
-    sofa: plain('#27466e', 0.95, 0, { map: fabric }),
-    fabricLight: plain('#ece7dd', 0.95, 0, { map: fabric }),
-    duvet: plain('#c9c2b4', 0.95, 0, { map: fabric }),
-    white: plain('#f2f1ed', 0.35),
+    main: coated('#17181a', 0.42, 0.35, { clearcoatRoughness: 0.25 }),
+    wood: coated('#b48a5e', 0.5, 0.2, { clearcoatRoughness: 0.4, ...textured(fine, RELIEF.veneer) }),
+    top: coated('#23252a', 0.3, 0.3),
+    granite: coated('#ffffff', 0.22, 1, { clearcoatRoughness: 0.12, envMapIntensity: 0.9 }),
+    floor: coated('#dcbd93', 0.5, 0.25, { clearcoatRoughness: 0.35, ...textured(planks, RELIEF.wood) }),
+    tile: coated('#d6d4cf', 0.25, 0.6, { clearcoatRoughness: 0.15, ...textured(tile, RELIEF.tile) }),
+    sofa: cloth('#27466e', fabric),
+    fabricLight: cloth('#ece7dd', fabric),
+    duvet: cloth('#c9c2b4', fabric),
+    white: coated('#f2f1ed', 0.35, 0.3),
     projector: plain('#1e3f68', 0.4),
     surfRug: plain('#ffffff', 1, 0, { map: surfRugTexture() }),
     surfRugEdge: plain('#1b4f9c', 1),
@@ -431,22 +337,22 @@ export function createMaterials() {
       blending: THREE.AdditiveBlending,
       toneMapped: false,
     }),
-    vanity: plain('#d2c5ae', 0.4),
-    vanityFront: plain('#e0d5c1', 0.32),
-    black: plain('#101113', 0.4),
+    vanity: coated('#d2c5ae', 0.4, 0.3),
+    vanityFront: coated('#e0d5c1', 0.32, 0.4),
+    black: coated('#101113', 0.4, 0.3),
     blackSoft: plain('#1a1b1e', 0.85),
     green: plain('#2fae5a', 0.7),
     inox: plain('#b9bcc0', 0.3, 0.85),
     inoxDark: plain('#6a6d71', 0.32, 0.8),
-    ceramic: plain('#fbfbf8', 0.15),
+    ceramic: coated('#fbfbf8', 0.12, 1, { clearcoatRoughness: 0.06 }),
     glass: plain('#bcdce4', 0.05, 0.1, { transparent: true, opacity: 0.22, depthWrite: false }),
     mirror: plain('#dfe9ee', 0.04, 1),
-    screen: plain('#06070a', 0.12, 0.3),
+    screen: coated('#06070a', 0.1, 0.6, { clearcoatRoughness: 0.08, envMapIntensity: 0.35 }),
     frame: plain('#222327', 0.5, 0.4),
-    door: plain('#f1ece1', 0.6),
-    brick: plain('#ffffff', 0.9, 0, { map: brickTexture() }),
+    door: coated('#f1ece1', 0.5, 0.15),
+    brick: plain('#ffffff', 0.95, 0, textured(brickSurface(), RELIEF.brick)),
     charcoal: plain('#1c1b1a', 0.95),
-    ceiling: plain('#f7f4ee', 0.95),
+    ceiling: plain('#f7f4ee', 0.95, 0, textured(plaster, RELIEF.plaster)),
     led: new THREE.MeshStandardMaterial({ color: '#fff3df', emissive: '#ffcf96', emissiveIntensity: 3 }),
   };
 
@@ -461,15 +367,24 @@ export function createMaterials() {
     M.granite.map = graniteCache.get(c.granite) ?? null;
     M.granite.needsUpdate = true;
     M.main.color.set(c.main);
-    M.main.map = c.mainGrain ? fine : null;
+    M.main.map = c.mainGrain ? fine.map : null;
+    M.main.bumpMap = c.mainGrain ? fine.bump : null;
+    M.main.bumpScale = RELIEF.veneer;
     M.main.needsUpdate = true;
     M.wood.color.set(c.wood);
     M.top.color.set(c.top);
     M.wall.color.set(c.wall);
     M.sofa.color.set(c.sofa);
+    M.sofa.sheenColor.set(c.sofa).lerp(new THREE.Color('#ffffff'), 0.5);
     M.floor.color.set(c.floor);
-    M.floor.map = M.textures[c.floorTex];
-    M.floor.roughness = c.floorTex === 'tile' ? 0.3 : 0.55;
+    const floorTile = c.floorTex === 'tile';
+    const surface = M.textures[c.floorTex];
+    M.floor.map = surface.map;
+    M.floor.bumpMap = surface.bump;
+    M.floor.bumpScale = floorTile ? RELIEF.tile : RELIEF.wood;
+    M.floor.roughness = floorTile ? 0.25 : 0.5;
+    M.floor.clearcoat = floorTile ? 0.6 : 0.25;
+    M.floor.clearcoatRoughness = floorTile ? 0.15 : 0.35;
     M.floor.needsUpdate = true;
   };
 

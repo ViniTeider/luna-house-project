@@ -17,6 +17,7 @@ Built with [Claude](https://claude.com/claude-code) (Claude Code), React and thr
 - **Environment controls:** ceiling height, wall cut height, wardrobe LED, open doors and room names on the plan.
 - **Day and night:** press N or use the Night checkbox.
 - **City outside the windows:** a procedurally generated landscape, shown in Walk mode.
+- **Realistic rendering:** ambient occlusion, area lights in the windows, coated materials (lacquer, varnish, polished granite, fabric sheen) and procedural textures with relief for wood, tile, brick and fabric. Everything is generated at load; no image files.
 - **Saved locally:** settings and furniture positions are kept in the browser's `localStorage`.
 
 ![Walking through the apartment in first person, from the living room to the bedroom and kitchen, then switching from day to night with the city lit up outside the windows](docs/walk-day-night.webp)
