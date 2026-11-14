@@ -17,7 +17,6 @@ import { pottedPlant } from "./plants";
 import type { Decor, DecorContext } from "./index";
 
 const FACING_EAST = Math.PI / 2;
-const FACING_NORTH = Math.PI;
 
 const obstacle = (
   x: number,
@@ -165,21 +164,24 @@ export function blossomDecor(
         FACING_EAST,
       );
     });
-    // Bedroom west wall: two strings of fairy lights with instant photos
+    // Bedroom west wall: strings of fairy lights with instant photos, on both
+    // sides of the mirror
     if (wallH >= 200)
       [
-        [190, 1],
-        [150, 5],
-      ].forEach(([h, seed]) =>
+        [190, -288, -240, 1],
+        [150, -288, -240, 5],
+        [190, -174, -122, 3],
+        [150, -174, -122, 7],
+      ].forEach(([h, y0, y1, seed]) =>
         photoString(
           fixed,
           kit,
           b.clip,
           b.photos,
-          [136, h, -284],
-          [136, h, -126],
-          10,
-          7,
+          [136, h, y0],
+          [136, h, y1],
+          6,
+          3,
           FACING_EAST,
           seed,
         ),
@@ -199,29 +201,6 @@ export function blossomDecor(
     vine([224, h, -98.5], [474, h, -98.5], 3, 0, 3);
     vine([136.5, h, -292], [136.5, h, -118], 2, FACING_EAST, 9);
     vine([1.5, h, 4], [1.5, h, 168], 2, FACING_EAST, 15);
-    // Along the top of the upper cabinets, from a pot on the cabinet by the shaft
-    if (wallH >= 235) {
-      pottedPlant(fixed, kit, "trailing", [372, 220, 306], {
-        radius: 9,
-        height: 13,
-        seed: 23,
-        drop: 50,
-        turn: Math.PI,
-        pot: b.creamGlaze,
-      });
-      vineSwags(
-        fixed,
-        kit,
-        b.stem,
-        [338, 222, 317],
-        [84, 222, 317],
-        3,
-        8,
-        22,
-        FACING_NORTH,
-        27,
-      );
-    }
   }
 
   return {

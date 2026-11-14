@@ -4,7 +4,8 @@ import { microwave } from "./microwave";
 import { B } from "./primitives";
 
 // Fixed kitchen parts, in plan coordinates.
-export function buildKitchen(M: Materials, withUppers: boolean) {
+// `ceil` is the ceiling height for the upper cabinets, or null to leave them out.
+export function buildKitchen(M: Materials, ceil: number | null) {
   const g = new THREE.Group();
   // Countertop: filler next to the fridge and the corner in front of the shaft
   B(g, M.main, 6, 0, 320, 12, 86, 66);
@@ -13,20 +14,26 @@ export function buildKitchen(M: Materials, withUppers: boolean) {
   B(g, M.wood, 369.5, 12, 286.7, 57, 72, 0.6);
   B(g, M.granite, 369.5, 86, 309.5, 59, 4, 45);
   microwave(g, M, 369.5, 90, 311);
-  if (!withUppers) return g;
+  if (ceil === null) return g;
 
-  // Upper cabinets: 70 cm tall, from 1.50 to 2.20 m, 35 cm deep
+  // Upper cabinets up to the ceiling, 35 cm deep: 70 cm doors from 1.50 to 2.20 m,
+  // with a row of top doors above them
   const bottom = 150,
     height = 70,
+    top = ceil - bottom - height,
     depth = 35;
   const run = (x0: number, x1: number, back: number, doors: number) => {
     const front = back - depth,
       w = x1 - x0,
       dw = w / doors;
-    B(g, M.main, (x0 + x1) / 2, bottom, back - depth / 2, w, height, depth);
+    B(g, M.main, (x0 + x1) / 2, bottom, back - depth / 2, w, ceil - bottom, depth);
     for (let i = 0; i < doors; i++) {
       const cx = x0 + dw * (i + 0.5);
       B(g, M.main, cx, bottom + 1, front - 0.6, dw - 0.8, height - 2, 1.2);
+      if (top > 2) {
+        B(g, M.main, cx, bottom + height + 1, front - 0.6, dw - 0.8, top - 2, 1.2);
+        B(g, M.wood, cx, bottom + height + 4, front - 1.5, 16, 1.5, 1.2);
+      }
       B(
         g,
         M.wood,

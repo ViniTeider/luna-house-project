@@ -5,6 +5,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import {
+  buildBodyMirror,
   buildBath,
   buildGrill,
   buildItem,
@@ -483,8 +484,9 @@ export class ApartmentView {
         cabinetOpen: this.settings.cabinetOpen,
       }),
       buildGrill(this.M, wallH),
-      buildKitchen(this.M, !planning),
+      buildKitchen(this.M, planning ? null : ceil),
       buildSurfRug(this.M),
+      planning || wallH < 190 ? new THREE.Group() : buildBodyMirror(this.M),
       this.applyDecor(wallH, planning),
     ];
     this.scene.add(...this.shell);
@@ -577,6 +579,7 @@ export class ApartmentView {
     this.ledPoint.intensity = led ? (night ? 1.8 : 0.5) : 0;
     this.ledBridge.visible = this.ledPoint.visible = led;
     this.M.led.emissiveIntensity = led ? 3 : 0;
+    this.M.mirrorGlow.opacity = led ? (night ? 0.9 : 0.35) : 0;
     this.M.led.color.set(led ? "#fff3df" : "#55524c");
     const inside =
       this.mode === "walk" || (this.mode === "orbit" && cut >= ceil);

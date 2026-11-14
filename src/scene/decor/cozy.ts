@@ -3,7 +3,7 @@ import { B, Cyl, R, cm } from "../furniture/primitives";
 import type { Materials } from "../materials";
 import type { Obstacle } from "../plan";
 import { cozyBath } from "./cozyBath";
-import { cove, COVE_DROP } from "./cove";
+import { cove } from "./cove";
 import { curtain, glowFrom, halo } from "./kit";
 import type { DecorKit } from "./kit";
 import { andonLamp, islandLanterns } from "./lanterns";
@@ -130,21 +130,6 @@ export function cozyDecor(
 
   if (!planning) {
     halo(fixed, kit, [463, 1, 60], 120, 120, "y");
-    // Vines fall over the front of the upper cabinets
-    const facingNorth = Math.PI;
-    [
-      [112, 326, 60, 17],
-      [309, 326, 52, 19],
-    ].forEach(([x, y, drop, seed]) => {
-      pottedPlant(fixed, kit, "trailing", [x, 220, y], {
-        radius: 9,
-        height: 14,
-        seed,
-        drop,
-        turn: facingNorth,
-        pot: seed % 2 ? kit.clay : kit.terracotta,
-      });
-    });
     // Shelf of trailing plants on the wall, above the desk
     B(fixed, M.wood, 10, 148, 85, 20, 3, 124);
     [36, 134].forEach((y, i) => {
@@ -167,10 +152,6 @@ export function cozyDecor(
     cove(fixed, kit, M, ceil, "x", -100, 146, 479, 1, 62);
     cove(fixed, kit, M, ceil, "x", -115, 135, 460, -1, 38);
     cove(fixed, kit, M, ceil, "z", 0, 0, 353, 1, 36);
-    if (ceil - COVE_DROP >= 222) {
-      cove(fixed, kit, M, ceil, "x", 353, 0, 234, -1, 28);
-      cove(fixed, kit, M, ceil, "x", 353, 264, 340, -1, 28);
-    }
     balconyString(fixed, kit, ceil);
     hangingPlant(fixed, kit, "hanging", 450, 240, 188, ceil, { seed: 67 });
     hangingPlant(fixed, kit, "hanging", 430, -240, 186, ceil, {

@@ -56,9 +56,9 @@ const DESK_GALLERY: Frame[] = [
   [155, 180, 22, 30, "leaves", "wood"],
 ];
 
-// Bedroom west wall, above the surfboard rug
+// Bedroom west wall, between the wardrobe and the mirror
 const BEDROOM_WALL = 135;
-const SKATE_Y = -207;
+const SKATE_Y = -264;
 
 // Flat rug that the furniture can stand on without being picked instead of the floor
 function rug(
@@ -209,16 +209,6 @@ export function eclecticDecor(
   if (!planning) {
     hang(0, DESK_GALLERY);
     if (wallH >= 180) skateboard(fixed, e, BEDROOM_WALL, SKATE_Y, 132);
-    // Pothos spilling from the top of the cabinet in front of the shaft
-    if (wallH >= 235)
-      pottedPlant(fixed, kit, "trailing", [372, 220, 304], {
-        radius: 9,
-        height: 13,
-        seed: 17,
-        drop: 64,
-        turn: Math.PI,
-        pot: kit.terracotta,
-      });
   }
 
   if (!planning && wallH >= ceil) {

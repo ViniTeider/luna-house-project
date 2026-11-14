@@ -30,10 +30,10 @@ export const STYLES: Record<StyleKey, StyleSpec> = {
   Cozy: {
     swatch: "#c98a4b",
     palette: {
-      cabinetry: "Walnut + oak",
+      cabinetry: "Graphite + wood",
       walls: "Cream",
       sofa: "Beige",
-      granite: "Dallas White",
+      granite: "Itaúnas White",
       floor: "Honey wood",
     },
     sun: "#ffe0ba",

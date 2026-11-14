@@ -15,6 +15,7 @@ import { stove } from "./stove";
 import { washer } from "./washer";
 
 export { buildBath } from "./bath";
+export { buildBodyMirror } from "./bodyMirror";
 export { buildGrill } from "./grill";
 export { buildKitchen } from "./kitchen";
 export { createProjection, PROJECTION_TOP } from "./projector";

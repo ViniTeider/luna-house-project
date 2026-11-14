@@ -59,9 +59,9 @@ type Print = [y: number, center: number, w: number, h: number, print: PrintKey];
 
 // Bedroom west wall, above the wainscoting
 const BEDROOM_PRINTS: Print[] = [
-  [-248, 168, 36, 48, "leaf"],
-  [-200, 160, 28, 36, "sun"],
-  [-158, 168, 36, 48, "figure"],
+  [-262, 168, 36, 48, "leaf"],
+  [-207, 214, 28, 36, "sun"], // above the mirror
+  [-155, 168, 36, 48, "figure"],
 ];
 
 // Inside the mustard arch, above the monitor

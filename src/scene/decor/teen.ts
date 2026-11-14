@@ -80,13 +80,13 @@ const DESK_POSTERS: Poster[] = [
   [138, 150, 32, 44, "dots", 0.05],
 ];
 
-// Bedroom west wall, above the surfboard rug: two rows of records
+// Bedroom west wall, on both sides of the mirror
 const RECORDS: [y: number, height: number][] = [
-  [-245, 172],
-  [-207, 172],
-  [-169, 172],
-  [-226, 136],
-  [-188, 136],
+  [-281, 172],
+  [-251, 172],
+  [-266, 136],
+  [-163, 172],
+  [-148, 136],
 ];
 
 type Cushion = [x: number, material: THREE.Material, tilt: number];
@@ -186,7 +186,7 @@ export function teenDecor(
       );
     });
     if (wallH >= 190) recordWall(fixed, t.vinylEdge, t.vinyl, 135, RECORDS);
-    // Above the records
+    // Above the mirror
     if (wallH >= 240)
       neonSign(
         fixed,

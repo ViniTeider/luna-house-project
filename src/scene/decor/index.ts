@@ -9,6 +9,7 @@ import { midDecor } from "./mid";
 import type { DecorKit } from "./kit";
 import type { StyleKey } from "./styles";
 import { teenDecor } from "./teen";
+import { ownSkate } from "./ownSkate";
 
 export { createDecorKit } from "./kit";
 export type { DecorKit } from "./kit";
@@ -29,6 +30,18 @@ export interface Decor {
 }
 
 export function buildDecor(
+  style: StyleKey,
+  M: Materials,
+  kit: DecorKit,
+  context: DecorContext,
+): Decor {
+  const decor = styleDecor(style, M, kit, context);
+  // Things the owner already has stay in every style
+  if (!context.planning && context.wallH >= 180) ownSkate(decor.fixed, kit);
+  return decor;
+}
+
+function styleDecor(
   style: StyleKey,
   M: Materials,
   kit: DecorKit,

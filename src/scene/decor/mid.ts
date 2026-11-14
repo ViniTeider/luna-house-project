@@ -68,8 +68,8 @@ const BEDROOM_FRAMES: [
   h: number,
   print: PrintKey,
 ][] = [
-  [-236, 165, 44, 56, "blobs"],
-  [-178, 158, 32, 42, "stack"],
+  [-264, 165, 44, 56, "blobs"],
+  [-156, 158, 32, 42, "stack"],
 ];
 
 type Cushion = [x: number, material: THREE.Material, tilt: number];

@@ -206,6 +206,13 @@ export function useApartment(
     [change],
   );
 
+  const setCombo = useCallback(
+    (picks: Partial<PaletteSelection>) => {
+      change({ palette: { ...settingsRef.current.palette, ...picks } });
+    },
+    [change],
+  );
+
   const setStyle = useCallback(
     (style: StyleKey) => {
       const defaults = Object.fromEntries(
@@ -231,6 +238,7 @@ export function useApartment(
     goToOverview,
     goToView,
     setPalette,
+    setCombo,
     setStyle,
     setCut,
     setCeiling: useCallback((ceil: number) => change({ ceil }, true), [change]),

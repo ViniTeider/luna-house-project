@@ -7,6 +7,8 @@ interface GraniteSpec {
 
 export interface PaletteValues {
   main?: string;
+  // Cabinet fronts in wood: the main color gets a grain
+  mainGrain?: boolean;
   wood?: string;
   top?: string;
   wall?: string;
@@ -39,6 +41,17 @@ export const PALETTES: Record<PaletteKey, PaletteGroup> = {
       'Sage + freijó': { main: '#8d9b80', wood: '#b98a5c', top: '#e6e1d6' },
       Teak: { main: '#5f3d26', wood: '#946540', top: '#e4d8c4' },
       'Teal + wood': { main: '#2b8a86', wood: '#d2a56f', top: '#e6e3dc' },
+      'Greige + oak': { main: '#cfc6b8', wood: '#c9a379', top: '#ece6dc' },
+      'Fendi + walnut': { main: '#b8aa98', wood: '#7a5638', top: '#e6dfd3' },
+      'Light gray + oak': { main: '#c9cbcb', wood: '#c49d72', top: '#eceae6' },
+      'Navy + oak': { main: '#1f2e45', wood: '#c79f73', top: '#e6e3dc' },
+      'Olive + walnut': { main: '#4a4f33', wood: '#8a6242', top: '#e4dccb' },
+      'Petrol + oak': { main: '#24464f', wood: '#c9a074', top: '#e6e3dc' },
+      'Terracotta + oak': { main: '#a85a3c', wood: '#c9a074', top: '#ebe2d6' },
+      'Mustard + walnut': { main: '#c4952f', wood: '#6f4b30', top: '#ece4d2' },
+      'Caramel + cream': { main: '#a8703f', wood: '#e9e1d2', top: '#ebe2d6' },
+      'Light oak': { main: '#d2ab7c', mainGrain: true, wood: '#8f6a47', top: '#ece6dc' },
+      'Walnut': { main: '#7a5236', mainGrain: true, wood: '#c9a379', top: '#e4d8c4' },
     },
   },
   walls: {
@@ -84,6 +97,27 @@ export const PALETTES: Record<PaletteKey, PaletteGroup> = {
       'Ubatuba Green': {
         granite: { base: '#1c2a25', flecks: [['#3f5a4b', 12000, 2.6], ['#0c1210', 6000, 2.2], ['#a8a27f', 1500, 1.5]] },
       },
+      'Absolute Black': {
+        granite: { base: '#0e0e10', flecks: [['#1c1d20', 8000, 2], ['#2a2b2f', 2000, 1.4]] },
+      },
+      'Via Láctea': {
+        granite: { base: '#141416', flecks: [['#2c2c30', 6000, 2.2], ['#9c9a95', 4000, 1.8], ['#e8e6e0', 3000, 2.6]] },
+      },
+      'Andorinha Gray': {
+        granite: { base: '#5f6064', flecks: [['#2b2c2f', 12000, 2.4], ['#9fa0a2', 10000, 2.2], ['#d9d8d4', 2500, 1.6]] },
+      },
+      'Itaúnas White': {
+        granite: { base: '#e6e1d6', flecks: [['#bdb5a6', 9000, 2.6], ['#8a8478', 3000, 2], ['#5e5a55', 1200, 1.6]] },
+      },
+      'Siena White': {
+        granite: { base: '#e2dcd2', flecks: [['#c7b9a4', 5000, 2.6], ['#a89c8e', 6000, 2.4], ['#7a4a45', 1800, 2.2]] },
+      },
+      'Café Imperial': {
+        granite: { base: '#3a2a22', flecks: [['#1a120e', 10000, 2.6], ['#6b4a35', 8000, 2.4], ['#a07a55', 2500, 1.8]] },
+      },
+      'Ornamental Yellow': {
+        granite: { base: '#c9b48c', flecks: [['#8a7a60', 9000, 2.6], ['#e6dcc6', 5000, 2.4], ['#3a3530', 3500, 2.2]] },
+      },
     },
   },
   floor: {
@@ -97,6 +131,22 @@ export const PALETTES: Record<PaletteKey, PaletteGroup> = {
       'Chevron oak': { floor: '#c39462', floorTex: 'chevron' },
     },
   },
+};
+
+// Cabinetry and granite pairs that work together, picked as one
+export const KITCHEN_COMBOS: Record<string, { cabinetry: string; granite: string }> = {
+  'Navy + Itaúnas': { cabinetry: 'Navy + oak', granite: 'Itaúnas White' },
+  'Greige + Via Láctea': { cabinetry: 'Greige + oak', granite: 'Via Láctea' },
+  'Olive + Dallas': { cabinetry: 'Olive + walnut', granite: 'Dallas White' },
+  'Terracotta + Siena': { cabinetry: 'Terracotta + oak', granite: 'Siena White' },
+  'Mustard + Absolute': { cabinetry: 'Mustard + walnut', granite: 'Absolute Black' },
+  'Light oak + São Gabriel': { cabinetry: 'Light oak', granite: 'São Gabriel Black' },
+  'Fendi + Café Imperial': { cabinetry: 'Fendi + walnut', granite: 'Café Imperial' },
+  'Graphite + Itaúnas': { cabinetry: 'Graphite + wood', granite: 'Itaúnas White' },
+  'White + Via Láctea': { cabinetry: 'White + wood', granite: 'Via Láctea' },
+  'Petrol + Andorinha': { cabinetry: 'Petrol + oak', granite: 'Andorinha Gray' },
+  'Caramel + Ornamental': { cabinetry: 'Caramel + cream', granite: 'Ornamental Yellow' },
+  'Walnut + Dallas': { cabinetry: 'Walnut', granite: 'Dallas White' },
 };
 
 function canvasTexture(
@@ -365,6 +415,15 @@ export function createMaterials() {
     surfRug: plain('#ffffff', 1, 0, { map: surfRugTexture() }),
     surfRugEdge: plain('#1b4f9c', 1),
     lavaGlass: new THREE.MeshBasicMaterial({ map: lavaGlassTexture(), toneMapped: false }),
+    // Light the bedroom mirror's LED throws on the wall; the mirror gives it its shape
+    mirrorGlow: new THREE.MeshBasicMaterial({
+      color: '#ffd9a8',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    }),
     lavaGlow: new THREE.MeshBasicMaterial({
       map: pinkGlowTexture(),
       transparent: true,
@@ -402,6 +461,8 @@ export function createMaterials() {
     M.granite.map = graniteCache.get(c.granite) ?? null;
     M.granite.needsUpdate = true;
     M.main.color.set(c.main);
+    M.main.map = c.mainGrain ? fine : null;
+    M.main.needsUpdate = true;
     M.wood.color.set(c.wood);
     M.top.color.set(c.top);
     M.wall.color.set(c.wall);

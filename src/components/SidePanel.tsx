@@ -1,14 +1,18 @@
 import type { Settings } from "../scene/ApartmentView";
 import { STYLES } from "../scene/decor";
 import type { StyleKey } from "../scene/decor";
-import { PALETTES } from "../scene/materials";
-import type { PaletteKey, PaletteValues } from "../scene/materials";
+import { KITCHEN_COMBOS, PALETTES } from "../scene/materials";
+import type {
+  PaletteKey,
+  PaletteSelection,
+  PaletteValues,
+} from "../scene/materials";
 
 type ToggleKey =
   "led" | "night" | "doorsOpen" | "roomsOn" | "projector" | "cabinetOpen";
 
 const TOGGLES: { key: ToggleKey; id: string; label: string }[] = [
-  { key: "led", id: "led", label: "Wardrobe LED" },
+  { key: "led", id: "led", label: "Bedroom LED (wardrobe + mirror)" },
   { key: "projector", id: "projector", label: "Projector" },
   { key: "cabinetOpen", id: "cabinet", label: "Open mirror cabinet (O)" },
   { key: "night", id: "night", label: "Night" },
@@ -28,6 +32,7 @@ const swatchColor = (values: PaletteValues) =>
 interface SidePanelProps {
   settings: Settings;
   onPalette: (group: PaletteKey, name: string) => void;
+  onCombo: (picks: Partial<PaletteSelection>) => void;
   onStyle: (style: StyleKey) => void;
   onCeiling: (value: number) => void;
   onCut: (value: number) => void;
@@ -38,6 +43,7 @@ interface SidePanelProps {
 export function SidePanel({
   settings,
   onPalette,
+  onCombo,
   onStyle,
   onCeiling,
   onCut,
@@ -72,6 +78,33 @@ export function SidePanel({
 
       <section id="palettes">
         <h2>Palettes</h2>
+        <div className="palette">
+          <div className="hint">Kitchen combos (cabinetry + granite)</div>
+          <div className="chips">
+            {Object.entries(KITCHEN_COMBOS).map(([name, combo]) => {
+              const cabinet = PALETTES.cabinetry.options[combo.cabinetry];
+              const granite = PALETTES.granite.options[combo.granite];
+              const active =
+                settings.palette.cabinetry === combo.cabinetry &&
+                settings.palette.granite === combo.granite;
+              return (
+                <button
+                  key={name}
+                  className={active ? "active" : ""}
+                  onClick={() => onCombo(combo)}
+                >
+                  <span
+                    className="swatch"
+                    style={{
+                      background: `linear-gradient(135deg, ${swatchColor(cabinet)} 50%, ${swatchColor(granite)} 50%)`,
+                    }}
+                  />
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         {(Object.keys(PALETTES) as PaletteKey[]).map((key) => (
           <div className="palette" key={key}>
             <div className="hint">{PALETTES[key].label}</div>

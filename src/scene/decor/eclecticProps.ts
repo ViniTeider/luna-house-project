@@ -391,6 +391,8 @@ export function skateboard(
     skateDeck: THREE.Material;
     truck: THREE.Material;
     wheel: THREE.Material;
+    // Printed on the bottom, which faces out
+    graphic?: THREE.Material;
   },
   wall: number,
   y: number,
@@ -417,7 +419,7 @@ export function skateboard(
       bevelEnabled: false,
       curveSegments: 16,
     }),
-    m.skateDeck,
+    m.graphic ? [m.graphic, m.skateDeck] : m.skateDeck,
   );
   deck.castShadow = true;
   board.add(deck);

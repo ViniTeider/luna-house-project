@@ -39,6 +39,7 @@ export function App() {
       <SidePanel
         settings={apartment.settings}
         onPalette={apartment.setPalette}
+        onCombo={apartment.setCombo}
         onStyle={apartment.setStyle}
         onCeiling={apartment.setCeiling}
         onCut={apartment.setCut}
