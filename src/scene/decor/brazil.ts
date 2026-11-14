@@ -240,7 +240,7 @@ export function brazilDecor(
             [66, t.olive, -0.14],
           ],
           44,
-          12,
+          24,
           36,
           34,
         );

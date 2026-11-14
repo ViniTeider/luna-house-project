@@ -255,7 +255,7 @@ export function eclecticDecor(
             [62, e.ochre, 0.16],
           ],
           44,
-          12,
+          24,
           38,
           36,
         );

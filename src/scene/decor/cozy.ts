@@ -7,6 +7,7 @@ import { cove, COVE_DROP } from "./cove";
 import { curtain, glowFrom, halo } from "./kit";
 import type { DecorKit } from "./kit";
 import { andonLamp, islandLanterns } from "./lanterns";
+import { knotCushion } from "./midProps";
 import { hangingPlant, pottedPlant } from "./plants";
 import type { Decor, DecorContext } from "./index";
 
@@ -85,6 +86,10 @@ export function cozyDecor(
 ): Decor {
   const fixed = new THREE.Group();
   const fullHeight = !planning && wallH >= ceil;
+  const mid = kit.mid;
+
+  // Exposed brick on the TV wall, east of the bedroom door
+  B(fixed, M.brick, 348.5, 0, -99.85, 261, wallH, 0.3).castShadow = false;
 
   // Plants, in spots that keep the passages free
   pottedPlant(fixed, kit, "tree", [464, 0, -82], { radius: 14, height: 34 });
@@ -191,24 +196,18 @@ export function cozyDecor(
         const rug = B(g, kit.rug, 0, 0, -8, 262, 1.2, 158);
         rug.castShadow = false;
         rug.raycast = () => {};
-        [
-          [-64, kit.cushionRust, 0.2],
-          [-36, kit.cushionOchre, -0.12],
-          [62, kit.cushionOchre, 0.16],
-        ].forEach(([x, material, tilt]) => {
-          const cushion = R(
-            g,
-            material as THREE.Material,
-            x as number,
-            44,
-            12,
-            38,
-            36,
-            13,
-            6,
-          );
-          cushion.rotation.set(-0.3, 0, tilt as number);
+        // Same cushions as the mid-century sofa
+        (
+          [
+            [-66, mid.checkerCushion, 0.16],
+            [-40, mid.rust, -0.1],
+            [64, mid.checkerCushion, -0.12],
+          ] as const
+        ).forEach(([x, material, tilt]) => {
+          const cushion = R(g, material, x, 44, 24, 36, 34, 13, 6);
+          cushion.rotation.set(-0.3, 0, tilt);
         });
+        knotCushion(g, mid.navy, [30, 43, 16], 0.3);
         R(g, kit.throw, 97, 61.2, 2, 27, 2, 74, 0.9);
         R(g, kit.throw, 110.5, 33, 2, 2, 29, 74, 0.9);
       },
@@ -230,6 +229,29 @@ export function cozyDecor(
           seed: 23,
           pot: kit.clay,
         });
+        // Floating shelf above the TV (top at 156): trailing plants at the ends
+        if (wallH >= 200) {
+          B(g, M.wood, 0, 172, -8, 160, 3, 20);
+          [-68, 68].forEach((x, i) => {
+            pottedPlant(g, kit, "trailing", [x, 175, -8], {
+              radius: 7,
+              height: 12,
+              seed: 41 + i * 14,
+              drop: 48,
+              pot: i ? kit.terracotta : kit.clay,
+            });
+          });
+          pottedPlant(g, kit, "bush", [-24, 175, -9], {
+            radius: 6,
+            height: 11,
+            seed: 29,
+            pot: kit.clay,
+          });
+          // Short stack of books lying flat
+          B(g, kit.cushionRust, 26, 175, -8, 24, 3, 16);
+          B(g, kit.cushionOchre, 27, 178, -8, 22, 2.6, 15);
+          B(g, M.wood, 25, 180.6, -8, 20, 2.4, 14);
+        }
         const glow = new THREE.Group();
         glow.userData.overhead = true;
         g.add(glow);

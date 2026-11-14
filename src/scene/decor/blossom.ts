@@ -250,7 +250,7 @@ export function blossomDecor(
             [60, b.blush, 0.14],
           ],
           44,
-          12,
+          24,
           38,
           36,
         );

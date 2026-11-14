@@ -285,7 +285,7 @@ export function teenDecor(
             [70, t.lime, -0.16],
           ],
           44,
-          12,
+          24,
           36,
           34,
         );

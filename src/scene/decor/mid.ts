@@ -217,11 +217,11 @@ export function midDecor(
             [64, t.checkerCushion, -0.12],
           ],
           44,
-          12,
+          24,
           36,
           34,
         );
-        knotCushion(g, t.navy, [30, 43, 4], 0.3);
+        knotCushion(g, t.navy, [30, 43, 16], 0.3);
         // Mustard knit throw folded on the left seat
         const knit = R(g, kit.teen.knitSunshine, -20, 43, -16, 44, 5, 34, 2);
         knit.rotation.y = -0.12;
