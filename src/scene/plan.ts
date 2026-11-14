@@ -159,7 +159,7 @@ export const FIXED_OBSTACLES: Obstacle[] = [
   { x0: 340, y0: 287, x1: 399, y1: 332, label: 'countertop' },
   { x0: 22, y0: -159, x1: 118, y1: -158, label: 'shower' },
   { x0: 0, y0: -148, x1: 66, y1: -112, label: 'toilet' },
-  { x0: 0, y0: -90, x1: 46, y1: -30, label: 'vanity' },
+  { x0: 0, y0: -90, x1: 46, y1: -15, label: 'vanity' },
   { x0: RAILING.x0, y0: RAILING.y0, x1: RAILING.x1, y1: RAILING.y1, label: 'railing' },
 ];
 

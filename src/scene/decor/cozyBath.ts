@@ -116,17 +116,17 @@ function downlight(
 }
 
 function vanityTray(g: THREE.Group, kit: DecorKit) {
-  B(g, kit.clay, 25, 85, -37.5, 34, 1.2, 12);
-  Cyl(g, kit.amber, 16, 86.2, -37.5, 3, 12);
-  Cyl(g, kit.cord, 16, 98.2, -37.5, 0.7, 3);
-  B(g, kit.cord, 17.4, 100.6, -37.5, 3.4, 0.8, 1);
-  Cyl(g, kit.clay, 28, 86.2, -37.5, 3.4, 6.5);
+  B(g, kit.clay, 25, 85, -26, 34, 1.2, 12);
+  Cyl(g, kit.amber, 16, 86.2, -26, 3, 12);
+  Cyl(g, kit.cord, 16, 98.2, -26, 0.7, 3);
+  B(g, kit.cord, 17.4, 100.6, -26, 3.4, 0.8, 1);
+  Cyl(g, kit.clay, 28, 86.2, -26, 3.4, 6.5);
   const flame = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.009, 1),
     kit.bulb,
   );
   flame.scale.y = 1.7;
-  flame.position.set(0.28, 0.941, -0.375);
+  flame.position.set(0.28, 0.941, -0.26);
   g.add(flame);
 }
 
@@ -184,11 +184,11 @@ export function cozyBath(
   });
 
   // Built-in light: LED hidden around the mirror cabinet and under the vanity
-  halo(g, kit, [24, 0.8, -60], 110, 110, "y");
-  B(g, kit.led, 12.6, 121.4, -60, 1.6, 0.5, 54).castShadow = false;
-  glowFrom(g, kit, [0.6, 121, -88], [0.6, 121, -32], [0, -34, 0], 0.8);
+  halo(g, kit, [24, 0.8, -52.5], 110, 125, "y");
+  B(g, kit.led, 12.6, 121.4, -52.5, 1.6, 0.5, 69).castShadow = false;
+  glowFrom(g, kit, [0.6, 121, -88], [0.6, 121, -17], [0, -34, 0], 0.8);
   if (wallH >= 192)
-    glowFrom(g, kit, [0.6, 192, -90], [0.6, 192, -30], [0, 40, 0], 0.8);
+    glowFrom(g, kit, [0.6, 192, -90], [0.6, 192, -15], [0, 40, 0], 0.8);
   if (wallH >= ceil) {
     cove(g, kit, M, ceil, "x", -15, 0, 118, -1, 30);
     downlight(g, kit, ceil, 60, -60);

@@ -48,31 +48,3 @@ export function islandLanterns(g: THREE.Object3D, kit: DecorKit, ceil: number) {
   hanging.add(light);
   g.add(hanging);
 }
-
-// Andon floor lamp: a paper column in a dark wood frame. Base center in plan cm.
-export function andonLamp(
-  g: THREE.Object3D,
-  kit: DecorKit,
-  x: number,
-  z: number,
-) {
-  const size = 26,
-    height = 92,
-    foot = 8;
-  const paper = new THREE.Mesh(
-    new THREE.BoxGeometry(cm(size - 2), cm(height), cm(size - 2)),
-    kit.paper,
-  );
-  paper.position.set(cm(x), cm(foot + height / 2), cm(z));
-  g.add(paper);
-  for (const [dx, dz] of [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ]) {
-    const px = x + (dx * size) / 2,
-      pz = z + (dz * size) / 2;
-    Cyl(g, kit.darkWood, px, 0, pz, 1.1, foot + height + 2);
-  }
-}

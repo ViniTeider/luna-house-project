@@ -3,8 +3,16 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import type { Materials } from "../materials";
 import { B, Cyl, R, cm } from "./primitives";
 
+// The vanity, its marble top and the mirror cabinet run from the vanity's north side to the south wall
+const COUNTER = { y0: -90, y1: -15 };
 // Mirror cabinet above the vanity, high enough to clear the tap
-const CABINET = { bottom: 122, height: 70, width: 60, depth: 14, y: -60 };
+const CABINET = {
+  bottom: 122,
+  height: 70,
+  width: COUNTER.y1 - COUNTER.y0,
+  depth: 14,
+  y: (COUNTER.y0 + COUNTER.y1) / 2,
+};
 const CABINET_OPEN = THREE.MathUtils.degToRad(100);
 const SILL = 160; // ventilation window, x 45 to 105
 
@@ -74,11 +82,15 @@ function toilet(g: THREE.Object3D, M: Materials) {
 // Wall-hung vanity with a real vessel basin and a curved tap
 function vanity(g: THREE.Object3D, M: Materials) {
   // Lacquered, not wood, because of the humidity
-  B(g, M.vanity, 23, 40, -60, 46, 42, 60);
-  B(g, M.vanityFront, 46.4, 42, -74.5, 0.8, 38, 28);
-  B(g, M.vanityFront, 46.4, 42, -45.5, 0.8, 38, 28);
-  [-62, -58].forEach((z) => B(g, M.inoxDark, 47, 66, z, 0.8, 12, 1));
-  B(g, M.top, 23, 82, -60, 46, 3, 60);
+  const { y, width } = CABINET;
+  B(g, M.vanity, 23, 40, y, 46, 42, width);
+  const door = width / 2 - 2;
+  [-1, 1].forEach((side) => {
+    B(g, M.vanityFront, 46.4, 42, y + (side * width) / 4, 0.8, 38, door);
+    B(g, M.inoxDark, 47, 66, y + side * 2, 0.8, 12, 1);
+  });
+  B(g, M.top, 23, 82, CABINET.y, 46, 3, CABINET.width);
+  // Basin and tap centered under the mirror
   revolve(
     g,
     M.ceramic,
@@ -93,12 +105,12 @@ function vanity(g: THREE.Object3D, M: Materials) {
       [3, 1.8],
       [0, 1.6],
     ],
-    [26, 85, -60],
+    [26, 85, y],
   );
-  Cyl(g, M.inoxDark, 26, 86.7, -60, 1.7, 0.2);
-  Cyl(g, M.inox, 7, 85, -60, 1.1, 21);
-  pipe(g, M.inox, [7, 106, -60], [8, 114, -60], [19, 103, -60], 0.75);
-  Cyl(g, M.inox, 7, 98, -55.5, 0.5, 8, "z");
+  Cyl(g, M.inoxDark, 26, 86.7, y, 1.7, 0.2);
+  Cyl(g, M.inox, 7, 85, y, 1.1, 21);
+  pipe(g, M.inox, [7, 106, y], [8, 114, y], [19, 103, y], 0.75);
+  Cyl(g, M.inox, 7, 98, y + 4.5, 0.5, 8, "z");
 }
 
 function mirrorCabinet(g: THREE.Object3D, M: Materials, open: boolean) {

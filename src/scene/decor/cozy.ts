@@ -6,8 +6,8 @@ import { cozyBath } from "./cozyBath";
 import { cove } from "./cove";
 import { curtain, glowFrom, halo } from "./kit";
 import type { DecorKit } from "./kit";
-import { andonLamp, islandLanterns } from "./lanterns";
-import { knotCushion } from "./midProps";
+import { islandLanterns } from "./lanterns";
+import { arcLamp, knotCushion } from "./midProps";
 import { hangingPlant, pottedPlant } from "./plants";
 import type { Decor, DecorContext } from "./index";
 
@@ -111,8 +111,17 @@ export function cozyDecor(
     seed: 9,
   });
 
-  // Paper floor lamp next to the sofa
-  andonLamp(fixed, kit, 463, 60);
+  // Same arc lamp as the mid-century style: from the corner by the window, shade over the sofa
+  arcLamp(
+    fixed,
+    kit,
+    mid.chrome,
+    mid.orangeGloss,
+    kit.clay,
+    [464, 46],
+    [398, 16],
+    186,
+  );
 
   const curtainTop = Math.min(ceil - 8, wallH);
   [
@@ -129,7 +138,6 @@ export function cozyDecor(
   }
 
   if (!planning) {
-    halo(fixed, kit, [463, 1, 60], 120, 120, "y");
     // Shelf of trailing plants on the wall, above the desk
     B(fixed, M.wood, 10, 148, 85, 20, 3, 124);
     [36, 134].forEach((y, i) => {
@@ -169,7 +177,7 @@ export function cozyDecor(
       obstacle(442, -135, 14, "plant"),
       obstacle(385, 273, 13, "plant"),
       obstacle(461, 268, 11, "plant"),
-      obstacle(463, 60, 14, "floor lamp"),
+      obstacle(464, 46, 17, "floor lamp"),
     ],
     items: {
       island: (g) => islandLanterns(g, kit, ceil),
