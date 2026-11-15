@@ -180,11 +180,13 @@ export function createDecorKit() {
   };
 
   const setNight = (night: boolean) => {
-    const strength = night ? 0.44 : 0.05;
+    const strength = night ? 0.44 : 0.1;
     kit.glow.color.copy(GLOW_COLOR).multiplyScalar(strength);
     kit.halo.color.copy(GLOW_COLOR).multiplyScalar(strength);
     kit.paper.color.set(night ? "#ffffff" : "#e2d4bf");
+    // Brighter than white at night, so the strip reads as a light source after tone mapping
     kit.led.color.set(night ? "#ffd6a0" : "#f3dcc0");
+    if (night) kit.led.color.multiplyScalar(1.6);
     kit.bulb.color.set(night ? "#ffc98a" : "#e8d8c0");
     kit.teen.setNight(night);
     kit.blossom.setNight(night);

@@ -3,7 +3,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import type { Materials } from "../materials";
 import { cm } from "./primitives";
 
-const GLOW = 18; // how far the LED's light spreads on the wall around the frame
+const GLOW = 11; // how far the LED's light spreads on the wall around the frame
 const PX = 4; // glow texture pixels per cm
 
 // Full-length mirror on the bedroom west wall, just past the door's swing (which ends at
@@ -46,8 +46,9 @@ function glowTexture(w: number, h: number) {
   ctx.lineTo(w, h);
   ctx.closePath();
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
-  for (let width = GLOW * 2; width > 1; width -= 2.5) {
+  // Many faint strokes of shrinking width: brightest at the frame, fading outward
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+  for (let width = GLOW * 2; width > 0.5; width *= 0.86) {
     ctx.lineWidth = width;
     ctx.stroke();
   }
@@ -91,20 +92,21 @@ export function buildBodyMirror(M: Materials) {
   glass.position.set(0, cm(frame), cm(depth - 1));
   mirror.add(glass);
 
-  // LED strip on the back edge of the frame, all the way around
+  // LED strip on the back edge of the frame, all the way around. Straight
+  // segments between the outline's points: a smoothed curve would bulge at the
+  // corners and drift away from the frame.
   const ow = width + frame * 2,
     oh = height + frame * 2;
-  const path = arch(ow + 1, oh + 1)
+  const outline = arch(ow + 1, oh + 1)
     .getPoints(24)
     .map((p) => new THREE.Vector3(p.x, p.y - cm(0.5), cm(0.8)));
+  const loop = new THREE.CurvePath<THREE.Vector3>();
+  outline.forEach((p, i) => {
+    const next = outline[(i + 1) % outline.length];
+    if (p.distanceTo(next) > 1e-6) loop.add(new THREE.LineCurve3(p, next));
+  });
   const strip = new THREE.Mesh(
-    new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3(path, true, "centripetal"),
-      160,
-      cm(0.4),
-      5,
-      true,
-    ),
+    new THREE.TubeGeometry(loop, 160, cm(0.4), 5, true),
     M.led,
   );
   mirror.add(strip);

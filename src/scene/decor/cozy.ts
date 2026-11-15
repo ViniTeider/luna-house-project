@@ -36,11 +36,13 @@ function underCabinet(
   fullWall: boolean,
 ) {
   const mid = (x0 + x1) / 2;
-  B(g, kit.led, mid, 149.2, wallZ - 12, x1 - x0 - 4, 0.8, 1.6).castShadow =
-    false;
+  // Profile against the wall under the cabinet, hidden from the front: what
+  // shows is its light on the backsplash and the pool it leaves on the counter
+  B(g, kit.led, mid, 149, wallZ - 4, x1 - x0 - 4, 1, 1.6).castShadow = false;
   if (!fullWall) return;
   const z = wallZ - WALL_GAP;
-  glowFrom(g, kit, [x0, 150, z], [x1, 150, z], [0, -58, 0], 0.5);
+  glowFrom(g, kit, [x0, 149.5, z], [x1, 149.5, z], [0, -58, 0], 1.1);
+  glowFrom(g, kit, [x0, 90.6, z], [x1, 90.6, z], [0, 0, -48], 0.7);
 }
 
 function balconyString(g: THREE.Group, kit: DecorKit, ceil: number) {
